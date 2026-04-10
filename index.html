@@ -1,0 +1,1253 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Make AI Sound Like You — Silver AI Consulting</title>
+    <meta name="description" content="Build your own writeprint profile and humanizing system so AI content sounds like you wrote it, not a robot.">
+    <meta property="og:title" content="Make AI Sound Like You">
+    <meta property="og:description" content="Build your own writeprint profile and humanizing system so AI content sounds like you wrote it, not a robot.">
+    <meta property="og:type" content="website">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        /* ===== CSS Variables (Brand Tokens) ===== */
+        :root {
+            --cream: #f5f1ee;
+            --espresso: #3d2b1f;
+            --coral: #f24b2e;
+            --gold: #c17817;
+            --white: #ffffff;
+            --muted: #8b7b6e;
+            --bg: var(--cream);
+            --text: var(--espresso);
+            --text-secondary: var(--muted);
+            --card-bg: var(--white);
+            --code-bg: #2d2017;
+            --code-text: #f0e6dc;
+            --border: rgba(61, 43, 31, 0.1);
+            --shadow: rgba(61, 43, 31, 0.08);
+            --font-display: 'Playfair Display', Georgia, serif;
+            --font-body: 'Inter', -apple-system, sans-serif;
+            --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+            --max-width: 720px;
+            --nav-height: 56px;
+            --transition: 0.3s ease;
+        }
+
+        [data-theme="dark"] {
+            --bg: #1a1714;
+            --text: #f0e6dc;
+            --text-secondary: #a89888;
+            --card-bg: #2a2420;
+            --code-bg: #1a1410;
+            --code-text: #f0e6dc;
+            --border: rgba(240, 230, 220, 0.1);
+            --shadow: rgba(0, 0, 0, 0.3);
+        }
+
+        /* ===== Reset ===== */
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        /* ===== Base ===== */
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: var(--font-body);
+            font-size: 17px;
+            line-height: 1.7;
+            color: var(--text);
+            background: var(--bg);
+            transition: background var(--transition), color var(--transition);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ===== Progress Bar ===== */
+        .progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 3px;
+            background: var(--coral);
+            z-index: 1001;
+            transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* ===== Top Nav ===== */
+        .top-nav {
+            position: fixed;
+            top: 3px;
+            left: 0;
+            right: 0;
+            height: var(--nav-height);
+            background: var(--bg);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+            z-index: 1000;
+            transition: background var(--transition);
+        }
+        .nav-logo {
+            height: 44px;
+            opacity: 0.85;
+        }
+        [data-theme="dark"] .nav-logo {
+            filter: brightness(10);
+        }
+        .nav-center {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            font-family: var(--font-body);
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            letter-spacing: 0.02em;
+        }
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .theme-toggle {
+            background: none;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            width: 36px;
+            height: 36px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            transition: all var(--transition);
+            color: var(--text);
+        }
+        .theme-toggle:hover {
+            border-color: var(--coral);
+            background: rgba(242, 75, 46, 0.05);
+        }
+        .toc-toggle {
+            display: none;
+            background: none;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            width: 36px;
+            height: 36px;
+            cursor: pointer;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            color: var(--text);
+        }
+
+        /* ===== Sidebar ToC ===== */
+        .sidebar {
+            position: fixed;
+            top: calc(var(--nav-height) + 3px);
+            left: 0;
+            width: 280px;
+            height: calc(100vh - var(--nav-height) - 3px);
+            padding: 32px 24px;
+            overflow-y: auto;
+            border-right: 1px solid var(--border);
+            background: var(--bg);
+            z-index: 999;
+            transition: transform var(--transition), background var(--transition);
+        }
+        .sidebar-title {
+            font-family: var(--font-display);
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin-bottom: 20px;
+        }
+        .toc-list {
+            list-style: none;
+        }
+        .toc-item {
+            margin-bottom: 4px;
+        }
+        .toc-link {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 10px 12px;
+            border-radius: 8px;
+            text-decoration: none;
+            color: var(--text-secondary);
+            font-size: 14px;
+            font-weight: 400;
+            line-height: 1.4;
+            transition: all var(--transition);
+            cursor: pointer;
+        }
+        .toc-link:hover {
+            background: rgba(242, 75, 46, 0.05);
+            color: var(--text);
+        }
+        .toc-link.active {
+            background: rgba(242, 75, 46, 0.08);
+            color: var(--coral);
+            font-weight: 500;
+        }
+        .toc-num {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--coral);
+            min-width: 20px;
+            padding-top: 1px;
+        }
+
+        /* ===== Main Content ===== */
+        .main-content {
+            margin-left: 280px;
+            padding-top: calc(var(--nav-height) + 3px);
+            min-height: 100vh;
+        }
+
+        /* ===== Section ===== */
+        .course-section {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+        .course-section.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ===== Hero Image ===== */
+        .section-hero {
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            object-fit: cover;
+            background: var(--border);
+        }
+
+        /* ===== Section Content ===== */
+        .section-body {
+            max-width: var(--max-width);
+            margin: 0 auto;
+            padding: 48px 32px 64px;
+        }
+        .section-meta {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 24px;
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+        .section-type {
+            background: rgba(242, 75, 46, 0.08);
+            color: var(--coral);
+            padding: 3px 10px;
+            border-radius: 4px;
+            font-weight: 500;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+        .section-reading-time {
+            font-weight: 400;
+        }
+        .section-title {
+            font-family: var(--font-display);
+            font-size: 36px;
+            font-weight: 700;
+            line-height: 1.2;
+            margin-bottom: 32px;
+            color: var(--text);
+        }
+
+        /* ===== Typography ===== */
+        .section-content h2 {
+            font-family: var(--font-display);
+            font-size: 24px;
+            font-weight: 600;
+            margin: 40px 0 16px;
+            color: var(--text);
+        }
+        .section-content h3 {
+            font-family: var(--font-body);
+            font-size: 18px;
+            font-weight: 600;
+            margin: 32px 0 12px;
+            color: var(--text);
+        }
+        .section-content p {
+            margin-bottom: 16px;
+        }
+        .section-content ul, .section-content ol {
+            margin-bottom: 16px;
+            padding-left: 24px;
+        }
+        .section-content li {
+            margin-bottom: 8px;
+        }
+        .section-content strong {
+            font-weight: 600;
+            color: var(--text);
+        }
+        .section-content a {
+            color: var(--coral);
+            text-decoration: underline;
+            text-decoration-color: rgba(242, 75, 46, 0.3);
+            text-underline-offset: 2px;
+            transition: text-decoration-color var(--transition);
+        }
+        .section-content a:hover {
+            text-decoration-color: var(--coral);
+        }
+
+        /* ===== Code Blocks ===== */
+        .code-block-wrapper {
+            position: relative;
+            margin: 24px 0;
+            border-radius: 10px;
+            overflow: hidden;
+            background: var(--code-bg);
+        }
+        .code-block-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 16px;
+            background: rgba(0, 0, 0, 0.2);
+            font-family: var(--font-mono);
+            font-size: 12px;
+            color: var(--muted);
+        }
+        .copy-btn {
+            background: none;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: var(--muted);
+            padding: 4px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-family: var(--font-body);
+            cursor: pointer;
+            transition: all var(--transition);
+        }
+        .copy-btn:hover {
+            border-color: var(--coral);
+            color: var(--coral);
+        }
+        .copy-btn.copied {
+            border-color: #4caf50;
+            color: #4caf50;
+        }
+        pre {
+            margin: 0;
+            padding: 20px;
+            overflow-x: auto;
+            font-family: var(--font-mono);
+            font-size: 14px;
+            line-height: 1.6;
+            color: var(--code-text);
+        }
+        code {
+            font-family: var(--font-mono);
+            font-size: 0.9em;
+        }
+        p code, li code {
+            background: rgba(242, 75, 46, 0.08);
+            color: var(--coral);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.85em;
+        }
+
+        /* ===== Prompt Blocks ===== */
+        .prompt-block {
+            position: relative;
+            margin: 24px 0;
+            padding: 20px 24px;
+            background: rgba(193, 120, 23, 0.06);
+            border-left: 4px solid var(--gold);
+            border-radius: 0 8px 8px 0;
+        }
+        .prompt-block-label {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--gold);
+            margin-bottom: 8px;
+        }
+        .prompt-block-content {
+            font-size: 15px;
+            line-height: 1.6;
+        }
+        .prompt-block .copy-btn {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+        }
+
+        /* ===== Callout Blocks ===== */
+        .callout {
+            margin: 24px 0;
+            padding: 16px 20px;
+            border-radius: 8px;
+            font-size: 15px;
+        }
+        .callout-tip {
+            background: rgba(193, 120, 23, 0.06);
+            border: 1px solid rgba(193, 120, 23, 0.15);
+        }
+        .callout-tip::before {
+            content: "Tip";
+            display: block;
+            font-weight: 600;
+            font-size: 13px;
+            color: var(--gold);
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+        .callout-warning {
+            background: rgba(242, 75, 46, 0.05);
+            border: 1px solid rgba(242, 75, 46, 0.15);
+        }
+        .callout-warning::before {
+            content: "Warning";
+            display: block;
+            font-weight: 600;
+            font-size: 13px;
+            color: var(--coral);
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        /* ===== Tables ===== */
+        .table-wrapper {
+            margin: 24px 0;
+            overflow-x: auto;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 15px;
+        }
+        thead {
+            background: rgba(61, 43, 31, 0.04);
+        }
+        [data-theme="dark"] thead {
+            background: rgba(240, 230, 220, 0.04);
+        }
+        th {
+            text-align: left;
+            padding: 12px 16px;
+            font-weight: 600;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            color: var(--text-secondary);
+            border-bottom: 1px solid var(--border);
+        }
+        td {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border);
+            line-height: 1.5;
+        }
+        tr:last-child td {
+            border-bottom: none;
+        }
+        tbody tr:hover {
+            background: rgba(242, 75, 46, 0.03);
+        }
+
+        /* ===== Checklist ===== */
+        .checklist {
+            list-style: none;
+            padding-left: 0;
+        }
+        .checklist li {
+            position: relative;
+            padding-left: 32px;
+            margin-bottom: 12px;
+        }
+        .checklist li::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 4px;
+            width: 18px;
+            height: 18px;
+            border: 2px solid var(--coral);
+            border-radius: 4px;
+        }
+        .checklist li.checked::before {
+            background: var(--coral);
+        }
+        .checklist li.checked::after {
+            content: "";
+            position: absolute;
+            left: 4px;
+            top: 7px;
+            width: 10px;
+            height: 6px;
+            border-left: 2px solid var(--white);
+            border-bottom: 2px solid var(--white);
+            transform: rotate(-45deg);
+        }
+
+        /* ===== Bottom Nav ===== */
+        .bottom-nav {
+            max-width: var(--max-width);
+            margin: 0 auto;
+            padding: 0 32px 48px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .nav-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 24px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--card-bg);
+            color: var(--text);
+            font-family: var(--font-body);
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all var(--transition);
+            text-decoration: none;
+        }
+        .nav-btn:hover {
+            border-color: var(--coral);
+            color: var(--coral);
+        }
+        .nav-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+        .nav-btn:disabled:hover {
+            border-color: var(--border);
+            color: var(--text);
+        }
+        .nav-btn-next {
+            background: var(--coral);
+            color: var(--white);
+            border-color: var(--coral);
+        }
+        .nav-btn-next:hover {
+            background: #d93d22;
+            color: var(--white);
+        }
+        .nav-indicator {
+            font-size: 13px;
+            color: var(--text-secondary);
+            font-weight: 400;
+        }
+
+        /* ===== Share Buttons ===== */
+        .share-bar {
+            max-width: var(--max-width);
+            margin: 0 auto;
+            padding: 0 32px 48px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .share-label {
+            font-size: 13px;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+        .share-btn {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: none;
+            color: var(--text-secondary);
+            font-family: var(--font-body);
+            font-size: 13px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all var(--transition);
+        }
+        .share-btn:hover {
+            border-color: var(--coral);
+            color: var(--coral);
+        }
+
+        /* ===== Footer ===== */
+        .course-footer {
+            max-width: var(--max-width);
+            margin: 0 auto;
+            padding: 32px;
+            border-top: 1px solid var(--border);
+            text-align: center;
+        }
+        .footer-brand {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+        .footer-logo {
+            height: 40px;
+            opacity: 0.7;
+        }
+        [data-theme="dark"] .footer-logo {
+            filter: brightness(10);
+        }
+        .footer-text {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+        .footer-cta {
+            display: inline-block;
+            margin-top: 16px;
+            padding: 10px 24px;
+            background: var(--coral);
+            color: var(--white);
+            border-radius: 8px;
+            font-weight: 500;
+            font-size: 14px;
+            text-decoration: none;
+            transition: background var(--transition);
+        }
+        .footer-cta:hover {
+            background: #d93d22;
+        }
+
+        /* ===== Responsive ===== */
+        @media (max-width: 960px) {
+            .sidebar {
+                transform: translateX(-100%);
+                width: 280px;
+                box-shadow: 4px 0 24px var(--shadow);
+            }
+            .sidebar.open {
+                transform: translateX(0);
+            }
+            .main-content {
+                margin-left: 0;
+            }
+            .toc-toggle {
+                display: flex;
+            }
+            .nav-center {
+                display: none;
+            }
+        }
+        @media (max-width: 600px) {
+            body { font-size: 16px; }
+            .section-body { padding: 32px 20px 48px; }
+            .section-title { font-size: 28px; }
+            .section-content h2 { font-size: 20px; }
+            .bottom-nav { padding: 0 20px 32px; }
+            .share-bar { padding: 0 20px 32px; }
+            .course-footer { padding: 24px 20px; }
+            .nav-btn { padding: 10px 16px; font-size: 13px; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Progress Bar -->
+    <div class="progress-bar" id="progressBar"></div>
+
+    <!-- Top Nav -->
+    <nav class="top-nav">
+        <img src="https://res.cloudinary.com/drdkvqdzd/image/upload/v1772094064/silver_logo_transparent_vrvadv.png" alt="Silver AI Consulting" class="nav-logo">
+        <span class="nav-center" id="navCenter">Section 1 of 6</span>
+        <div class="nav-actions">
+            <button class="toc-toggle" id="tocToggle" aria-label="Table of contents">&#9776;</button>
+            <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode">&#9789;</button>
+        </div>
+    </nav>
+
+    <!-- Sidebar ToC -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-title">Contents</div>
+        <ul class="toc-list" id="tocList">
+            <li class="toc-item"><a class="toc-link" data-section="1"><span class="toc-num">01</span>Why All AI Content Sounds the Same</a></li>
+<li class="toc-item"><a class="toc-link" data-section="2"><span class="toc-num">02</span>Your Writeprint Profile: 7 Dimensions of Voice</a></li>
+<li class="toc-item"><a class="toc-link" data-section="3"><span class="toc-num">03</span>Your Replication Rules: How You Actually Write</a></li>
+<li class="toc-item"><a class="toc-link" data-section="4"><span class="toc-num">04</span>The AI Vocabulary and Structure Hit List</a></li>
+<li class="toc-item"><a class="toc-link" data-section="5"><span class="toc-num">05</span>The 5-Scan Humanize Process</a></li>
+<li class="toc-item"><a class="toc-link" data-section="6"><span class="toc-num">06</span>Putting It All Together: Your Personal System</a></li>
+        </ul>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content" id="mainContent">
+        
+    <article class="course-section" id="section-1">
+        <img src="https://d1q70pf5vjeyhc.cloudfront.net/predictions/b3576964f7a540998a81c3dadb906612/1.jpg" alt="Why All AI Content Sounds the Same" class="section-hero">
+        <div class="section-body">
+            <div class="section-meta">
+                <span class="section-type">concept</span>
+                <span class="section-reading-time">4 min</span>
+            </div>
+            <h1 class="section-title">Why All AI Content Sounds the Same</h1>
+            <div class="section-content">
+                <p>You've used ChatGPT or Claude to write something. Maybe a LinkedIn post, an email, a blog article. You read it back and thought: this sounds... fine. Professional. Polished.</p>
+<p>But it doesn't sound like you.</p>
+<p>It sounds like every other AI-generated post on your feed. And your audience can feel it, even if they can't name exactly what's off.</p>
+<h2>The Statistical Middle</h2>
+<p>AI models are trained on billions of words written by millions of people. When you ask one to write, it defaults to the statistical average of all those voices. Not your voice. Not anyone's voice. The average.</p>
+<p>That's why AI content has a specific feel. It reads like a well-educated generalist wrote it. Competent but generic. Correct but forgettable.</p>
+<p>The problem isn't quality. The problem is sameness.</p>
+<h2>The Vocabulary Tells</h2>
+<p>AI models lean on certain words that real humans almost never use in casual writing. Once you know what to look for, you'll spot them everywhere:</p>
+<ul><li><strong>Connector inflation:</strong> "Additionally," "Furthermore," "Moreover" at the start of paragraphs. When was the last time you texted someone "furthermore"?</li><li><strong>Importance signaling:</strong> "Crucial," "pivotal," "vital." These words announce that something matters instead of showing why it matters.</li><li><strong>Metaphor abuse:</strong> "Landscape," "tapestry," "ecosystem" used figuratively. AI loves these because they sound sophisticated without saying anything specific.</li><li><strong>Action verb swaps:</strong> "Leverage" instead of "use." "Foster" instead of "build." "Harness" instead of... just saying what you mean.</li></ul>
+<p>There are over 40 words like this. You'll get the full list in Section 4.</p>
+<h2>The Structure Tells</h2>
+<p>Vocabulary is the obvious layer. Structure is the deeper one.</p>
+<p>AI content follows predictable patterns that human writing doesn't:</p>
+<ul><li><strong>The rule of three.</strong> "Bold ideas. Real results. Lasting impact." Three punchy fragments in a row. Humans rarely do this naturally.</li><li><strong>Significance inflation.</strong> Sentences that announce importance: "This is a testament to the power of..." or "Setting the stage for a new era of..." Real writers state facts and let readers decide if they're important.</li><li><strong>Clean emotional arcs.</strong> AI loves the pattern: fear, then reassurance, then empowerment. Real writing leaves things unresolved sometimes.</li><li><strong>Fake-conversational pivots.</strong> "Here's the thing:" or "Let me be honest:" or "Plot twist:" These feel like someone performing casualness rather than being casual.</li></ul>
+<h2>Before and After</h2>
+<p>Here's what this looks like in practice:</p>
+<p><strong>AI version:</strong> "In today's rapidly evolving landscape, leveraging AI tools is crucial for businesses seeking to foster meaningful connections with their audience."</p>
+<p><strong>Human version:</strong> "Most businesses are using AI to write content. The output reads like everyone else's. That's the problem."</p>
+<p>Same idea. The second one sounds like a person wrote it. The first one sounds like a machine imitating a person.</p>
+<p><strong>AI version:</strong> "Here's the thing: navigating the complexities of AI-generated content can be transformative when you harness the right strategies."</p>
+<p><strong>Human version:</strong> "AI can write faster than you. It just can't write like you. Not without a system."</p>
+<p>The difference isn't about dumbing things down. It's about sounding like a specific person instead of a statistical average.</p>
+<h2>What This Course Gives You</h2>
+<p>Over the next five sections, you're going to build a system that fixes this. Not a vague "write in my tone" instruction that AI ignores after two paragraphs. A measurable, repeatable system.</p>
+<p>You'll score your writing voice across 7 dimensions. You'll extract specific rules from your own writing. You'll build a checklist of AI patterns to kill. And you'll combine all of it into a single prompt you can paste into any AI tool.</p>
+<p>The result: AI content that sounds like you actually wrote it.</p>
+<p>What would change in your business if every piece of AI content sounded authentically yours?</p>
+            </div>
+        </div>
+        <div class="bottom-nav">
+            <button class="nav-btn nav-btn-prev" disabled>&#8592; Previous</button>
+            <span class="nav-indicator">Section 1 of 6</span>
+            <button class="nav-btn nav-btn-next">Next &#8594;</button>
+        </div>
+        <div class="share-bar">
+            <span class="share-label">Share this section:</span>
+            <a class="share-btn" data-platform="linkedin">LinkedIn</a>
+            <a class="share-btn" data-platform="x">X / Twitter</a>
+            <a class="share-btn" data-platform="copy">Copy link</a>
+        </div>
+        <footer class="course-footer">
+            <div class="footer-brand">
+                <img src="https://res.cloudinary.com/drdkvqdzd/image/upload/v1772094064/silver_logo_transparent_vrvadv.png" alt="Silver AI Consulting" class="footer-logo">
+                <span class="footer-text">Silver AI Consulting</span>
+            </div>
+            <a href="https://tidycal.com/nicsilver/intro-call" class="footer-cta" target="_blank">Book an Introductory Call</a>
+        </footer>
+    </article>
+
+    <article class="course-section" id="section-2">
+        <img src="https://d1q70pf5vjeyhc.cloudfront.net/predictions/d3849e697d0f4dda92b37ac70cab2db1/1.jpg" alt="Your Writeprint Profile: 7 Dimensions of Voice" class="section-hero">
+        <div class="section-body">
+            <div class="section-meta">
+                <span class="section-type">actionable</span>
+                <span class="section-reading-time">5 min</span>
+            </div>
+            <h1 class="section-title">Your Writeprint Profile: 7 Dimensions of Voice</h1>
+            <div class="section-content">
+                <p>"Write in my voice" is the most common instruction people give AI. It's also the most useless.</p>
+<p>AI doesn't know what your voice is. Telling it to sound like you is like telling a painter to "paint like me" without showing them a single painting. They'll guess. And the guess will be wrong.</p>
+<p>You need to give AI something measurable. That's where writeprint comes in.</p>
+<h2>What Is a Writeprint?</h2>
+<p>Researchers in computational linguistics use the term "writeprint" to describe a writer's unique fingerprint. It's the combination of vocabulary choices, sentence patterns, rhythm, and tone that makes your writing identifiably yours.</p>
+<p>The useful thing about a writeprint is that it can be quantified. Not perfectly, but well enough that AI can target it.</p>
+<h2>The 7 Dimensions</h2>
+<p>Each dimension is scored 1-10. Here's what they mean in plain language:</p>
+<p><strong>1. Lexical Diversity (Vocabulary Range)</strong></p>
+<ul><li>1/10 = Uses the same 200 words repeatedly. Simple, repetitive.</li><li>5/10 = Normal everyday vocabulary. Some variety.</li><li>10/10 = Academic or literary vocabulary. Rare words, technical jargon.</li></ul>
+<p><strong>2. Syntactic Complexity (Sentence Structure)</strong></p>
+<ul><li>1/10 = All short, simple sentences. "I went. I saw. I left."</li><li>5/10 = Mix of simple and compound sentences.</li><li>10/10 = Long, nested sentences with multiple clauses. Academic style.</li></ul>
+<p><strong>3. Tone (Emotional Register)</strong></p>
+<ul><li>1/10 = Completely neutral and flat. No emotion.</li><li>5/10 = Warm and conversational. Some personality.</li><li>10/10 = Highly emotional. Dramatic, passionate, intense.</li></ul>
+<p><strong>4. Register (Formality Level)</strong></p>
+<ul><li>1/10 = Extremely formal. No contractions, no slang.</li><li>5/10 = Professional but approachable.</li><li>10/10 = Very casual. Slang, fragments, text-speak.</li></ul>
+<p><strong>5. Attitude (Relationship to Reader)</strong></p>
+<ul><li>1/10 = Distant expert. Lecturing from above.</li><li>5/10 = Knowledgeable guide. Teaching but accessible.</li><li>10/10 = Peer. "I figured this out and wanted to share."</li></ul>
+<p><strong>6. Burstiness (Rhythm Variation)</strong></p>
+<ul><li>1/10 = Every sentence is the same length. Monotone rhythm.</li><li>5/10 = Some variation. Mostly medium sentences.</li><li>10/10 = Wild swings. Long explanations followed by two-word punches.</li></ul>
+<p><strong>7. Perplexity (Predictability)</strong></p>
+<ul><li>1/10 = Highly predictable word choices. Common phrases.</li><li>5/10 = Moderately surprising. Some unexpected turns.</li><li>10/10 = Unpredictable vocabulary. Unusual word combinations.</li></ul>
+<h2>An Example Profile</h2>
+<p>Here's a real profile from a production system:</p>
+<div class="table-wrapper"><table><thead><tr><th>Dimension</th><th>Score</th><th>What It Means</th></tr></thead><tbody><tr><td>Lexical Diversity</td><td>4/10</td><td>Simple, high-frequency vocabulary. No obscure words.</td></tr><tr><td>Syntactic Complexity</td><td>3/10</td><td>Mostly simple/compound sentences. Fragments for punches.</td></tr><tr><td>Tone</td><td>5/10</td><td>Warm, instructional, occasional vulnerability.</td></tr><tr><td>Register</td><td>4/10</td><td>Casual. Contractions throughout. Direct "you" address.</td></tr><tr><td>Attitude</td><td>6/10</td><td>Peer sharing findings, not expert lecturing.</td></tr><tr><td>Burstiness</td><td>6/10</td><td>Meaningful rhythm variation. Short punches after explanations.</td></tr><tr><td>Perplexity</td><td>2/10</td><td>Highly accessible. Every concept broken down.</td></tr></tbody></table></div>
+<p>Notice how specific this is compared to "write casually." AI can work with these numbers. It can calibrate sentence length, vocabulary complexity, and emotional register to match your targets.</p>
+<h2>Build Your Own Profile</h2>
+<p>You need 3 samples of your best writing. Blog posts, emails, social posts, anything you wrote without AI help. The writing you're most proud of. Paste them into ChatGPT or Claude along with this prompt:</p>
+<div class="prompt-block"><div class="prompt-block-label">Prompt</div><button class="copy-btn">Copy</button><div class="prompt-block-content">I'm going to give you 3 samples of my writing. Analyze them and score my writeprint across these 7 dimensions (1-10 scale):<br><br>1. Lexical Diversity — vocabulary range (1 = same 200 words, 10 = academic/rare words)<br>2. Syntactic Complexity — sentence structure (1 = all short/simple, 10 = long nested clauses)<br>3. Tone — emotional register (1 = flat/neutral, 10 = highly emotional/dramatic)<br>4. Register — formality (1 = very formal, 10 = very casual/slang)<br>5. Attitude — relationship to reader (1 = distant expert, 10 = peer sharing discoveries)<br>6. Burstiness — rhythm variation (1 = uniform sentence length, 10 = wild long/short swings)<br>7. Perplexity — predictability (1 = predictable/common phrases, 10 = unexpected word choices)<br><br>For each dimension:<br>- Give the score<br>- Explain WHY you scored it that way with specific examples from my writing<br>- Note any patterns you see across all 3 samples<br><br>Then summarize my writeprint in 2-3 sentences. Be specific, not generic.<br><br>Here are my writing samples:<br><br>SAMPLE 1:<br>[paste your first sample]<br><br>SAMPLE 2:<br>[paste your second sample]<br><br>SAMPLE 3:<br>[paste your third sample]</div></div>
+<p>Save the output. You'll use these scores in every section that follows.</p>
+<div class="callout callout-tip">Pick samples from the same context you'll use AI for. If you want AI to write LinkedIn posts, use your best LinkedIn posts as samples. If you want blog content, use blog posts. Your voice shifts between contexts, and the scores should reflect the context you care about.</div>
+<p>Do you know your scores yet? Run the prompt before moving on. Everything in this course builds on your writeprint profile.</p>
+            </div>
+        </div>
+        <div class="bottom-nav">
+            <button class="nav-btn nav-btn-prev" >&#8592; Previous</button>
+            <span class="nav-indicator">Section 2 of 6</span>
+            <button class="nav-btn nav-btn-next">Next &#8594;</button>
+        </div>
+        <div class="share-bar">
+            <span class="share-label">Share this section:</span>
+            <a class="share-btn" data-platform="linkedin">LinkedIn</a>
+            <a class="share-btn" data-platform="x">X / Twitter</a>
+            <a class="share-btn" data-platform="copy">Copy link</a>
+        </div>
+        <footer class="course-footer">
+            <div class="footer-brand">
+                <img src="https://res.cloudinary.com/drdkvqdzd/image/upload/v1772094064/silver_logo_transparent_vrvadv.png" alt="Silver AI Consulting" class="footer-logo">
+                <span class="footer-text">Silver AI Consulting</span>
+            </div>
+            <a href="https://tidycal.com/nicsilver/intro-call" class="footer-cta" target="_blank">Book an Introductory Call</a>
+        </footer>
+    </article>
+
+    <article class="course-section" id="section-3">
+        <img src="https://d1q70pf5vjeyhc.cloudfront.net/predictions/103172a4adae4f389b1f9d33066b2cea/1.jpg" alt="Your Replication Rules: How You Actually Write" class="section-hero">
+        <div class="section-body">
+            <div class="section-meta">
+                <span class="section-type">actionable</span>
+                <span class="section-reading-time">5 min</span>
+            </div>
+            <h1 class="section-title">Your Replication Rules: How You Actually Write</h1>
+            <div class="section-content">
+                <p>Your writeprint profile gives AI a target. Replication rules give it a method.</p>
+<p>Think of the difference this way. "Syntactic complexity: 3/10" tells AI your sentences should be short and simple. But it doesn't tell AI how you open a piece. Whether you use rhetorical questions. How you close. Whether you start paragraphs with "I" or "You" or a statement.</p>
+<p>Replication rules capture these habits. They're the specific, observable patterns in your writing that make it yours.</p>
+<h2>Why Vague Instructions Fail</h2>
+<p>Most people give AI instructions like this:</p>
+<ul><li>"Write in a casual, friendly tone"</li><li>"Sound professional but approachable"</li><li>"Match my voice"</li></ul>
+<p>These fail because they're not specific enough to constrain AI behavior. "Casual and friendly" means something different to every person. AI interprets it as permission to use its default casual mode, which is the same casual mode everyone else gets.</p>
+<p>Compare that to a replication rule: "2-3 sentence paragraphs. Single sentences at pivot points."</p>
+<p>That's a constraint AI can follow. It changes the actual output structure. Multiply that by 10-12 rules and you've built a voice fingerprint AI can reliably match.</p>
+<h2>12 Rules From a Production System</h2>
+<p>These are actual replication rules from a system that generates content daily. They won't all apply to your writing, but they show you what good rules look like.</p>
+<ol><li><strong>Zero em dashes.</strong> Use periods, commas, colons instead.</li><li><strong>Open with the reader's problem,</strong> not the writer's thesis.</li><li><strong>Simple vocabulary.</strong> Shorter synonym always wins.</li><li><strong>2-3 sentence paragraphs.</strong> Single sentences for emphasis at pivot points.</li><li><strong>Rhetorical questions as transitions.</strong> Give them their own paragraph. Answer in the next paragraph.</li><li><strong>Alternate sentence length.</strong> Longer explanatory sentence followed by shorter punch.</li><li><strong>Define, illustrate, confirm.</strong> Introduce a concept, give a named example, then validate with personal experience.</li><li><strong>Pronoun shifting.</strong> Use "I" for personal experience, "you" when addressing the reader, "we" for shared application.</li><li><strong>Name real sources.</strong> Specificity earns credibility. "Cal Newport" not "experts."</li><li><strong>Close with a question</strong> directed at the reader.</li><li><strong>Close on concrete practice.</strong> What the writer personally does, then a one-sentence takeaway.</li><li><strong>No connector words at paragraph starts.</strong> No "however," "moreover," "additionally."</li></ol>
+<p>Notice how each rule is concrete and testable. You can read a piece and check: does it follow rule 4? Yes or no. There's no ambiguity.</p>
+<h2>Categories to Look For</h2>
+<p>When analyzing your own writing, look for patterns in these areas:</p>
+<ul><li><strong>Openings:</strong> How do you start pieces? With a question? A bold statement? A story?</li><li><strong>Paragraph structure:</strong> How long are your paragraphs? Do you use single-sentence paragraphs?</li><li><strong>Sentence rhythm:</strong> Do you alternate long and short? All medium? Lots of fragments?</li><li><strong>Transitions:</strong> How do you move between ideas? Questions? Statements? No transition at all?</li><li><strong>Pronoun habits:</strong> Do you use "I" a lot? "You"? "We"? When do you switch?</li><li><strong>Sourcing:</strong> Do you name people and books? Or speak in generalities?</li><li><strong>Closings:</strong> How do you end? Call to action? Question? Summary? Just stop?</li><li><strong>Punctuation quirks:</strong> Lots of colons? No semicolons? Ellipses? ALL CAPS for emphasis?</li></ul>
+<h2>Extract Your Own Rules</h2>
+<p>Use your same 3 writing samples from Section 2. Paste them in with this prompt:</p>
+<div class="prompt-block"><div class="prompt-block-label">Prompt</div><button class="copy-btn">Copy</button><div class="prompt-block-content">Analyze these 3 writing samples and extract 8-12 specific, observable replication rules that define how I write. NOT vague style descriptors like "casual tone." I need concrete, testable rules like "paragraphs are 2-3 sentences" or "opens with a question, not a statement."<br><br>Look for patterns in:<br>- How I open pieces<br>- Paragraph length and structure<br>- Sentence rhythm (length variation)<br>- How I transition between ideas<br>- Pronoun usage (I/you/we patterns)<br>- How I reference sources or examples<br>- How I close pieces<br>- Punctuation habits<br>- Any formatting patterns (lists, headers, bold, etc.)<br><br>For each rule:<br>- State the rule in one line<br>- Give 2-3 specific examples from my writing that demonstrate it<br><br>Only include rules that appear consistently across all 3 samples. Ignore one-off patterns.<br><br>Here are my writing samples:<br><br>SAMPLE 1:<br>[paste first sample]<br><br>SAMPLE 2:<br>[paste second sample]<br><br>SAMPLE 3:<br>[paste third sample]</div></div>
+<p>Save these rules alongside your writeprint scores. Together, they form the core of your voice system.</p>
+<div class="callout callout-tip">Your rules will evolve. Run this prompt again in 3 months with newer writing samples. Your style shifts over time, and your rules should shift with it. The system works because it's based on your actual writing, not a frozen snapshot.</div>
+<p>Have you noticed patterns in your own writing that you never put into words before? That's the value of this exercise. You're making the implicit explicit, which is the only way AI can replicate it.</p>
+            </div>
+        </div>
+        <div class="bottom-nav">
+            <button class="nav-btn nav-btn-prev" >&#8592; Previous</button>
+            <span class="nav-indicator">Section 3 of 6</span>
+            <button class="nav-btn nav-btn-next">Next &#8594;</button>
+        </div>
+        <div class="share-bar">
+            <span class="share-label">Share this section:</span>
+            <a class="share-btn" data-platform="linkedin">LinkedIn</a>
+            <a class="share-btn" data-platform="x">X / Twitter</a>
+            <a class="share-btn" data-platform="copy">Copy link</a>
+        </div>
+        <footer class="course-footer">
+            <div class="footer-brand">
+                <img src="https://res.cloudinary.com/drdkvqdzd/image/upload/v1772094064/silver_logo_transparent_vrvadv.png" alt="Silver AI Consulting" class="footer-logo">
+                <span class="footer-text">Silver AI Consulting</span>
+            </div>
+            <a href="https://tidycal.com/nicsilver/intro-call" class="footer-cta" target="_blank">Book an Introductory Call</a>
+        </footer>
+    </article>
+
+    <article class="course-section" id="section-4">
+        <img src="https://d2p7pge43lyniu.cloudfront.net/output/acbb66e8-7ab0-44f2-917d-64aeb5175dd7.jpeg" alt="The AI Vocabulary and Structure Hit List" class="section-hero">
+        <div class="section-body">
+            <div class="section-meta">
+                <span class="section-type">checklist</span>
+                <span class="section-reading-time">5 min</span>
+            </div>
+            <h1 class="section-title">The AI Vocabulary and Structure Hit List</h1>
+            <div class="section-content">
+                <p>This section is your reference sheet. Bookmark it. Come back to it. Use it every time you edit AI-generated content.</p>
+<p>Every item on this list is a pattern that AI uses far more often than humans do. Some of them are fine in isolation. But when three or four show up in the same paragraph, the text screams "AI wrote this."</p>
+<h2>Banned Vocabulary</h2>
+<p>These words are almost never used by humans in casual or professional writing. AI uses them constantly. Find them, replace them with the plainest word that works.</p>
+<p><strong>Connector inflation</strong> (never start a paragraph with these): additionally, furthermore, moreover</p>
+<p><strong>Importance signaling</strong> (let facts carry their own weight): crucial, pivotal, vital, testament, enduring, commendable, noteworthy, profound</p>
+<p><strong>Metaphor abuse</strong> (figurative use only, literal is fine): landscape, tapestry, ecosystem, realm, "the X space"</p>
+<p><strong>Action verb swaps</strong> (use the simpler word):</p>
+<ul><li>leverage → use</li><li>foster → build</li><li>harness → use</li><li>empower → help, enable</li><li>cultivate → build, grow</li><li>garner → get, earn</li><li>bolster → support</li><li>spearhead → lead</li><li>catalyze → start, trigger</li><li>illuminate → show, explain</li><li>showcase → show</li><li>underscore → show</li><li>navigate (figurative) → work through, handle</li><li>embark → start</li></ul>
+<p><strong>Filler adjectives</strong> (delete or replace): intricate, vibrant, multifaceted, comprehensive, robust (non-engineering), meticulous, groundbreaking, renowned, cutting-edge, world-class, diverse array</p>
+<p><strong>Other AI favorites:</strong> delve, paradigm, advent, myriad, plethora, juxtaposition, nuanced (when vague), synergy, holistic, stakeholder, scalable (non-technical), actionable, democratize, interplay, exemplifies, "at the forefront", "in the heart of", "commitment to", "a beacon of"</p>
+<h2>Fake-Conversational Pivots</h2>
+<p>These phrases try to sound casual but actually signal AI performing casualness. Delete all of them:</p>
+<ul><li>Here's the thing:</li><li>Here's the deal:</li><li>Here's what most people miss:</li><li>Let me be honest:</li><li>Let's be honest:</li><li>Look,</li><li>Real talk:</li><li>Spoiler:</li><li>Plot twist:</li><li>Full stop.</li><li>Period.</li><li>That's it. That's the [noun].</li><li>Let that sink in.</li></ul>
+<h2>Rhetorical Question Setups</h2>
+<p>AI loves to ask a question and immediately answer it. These specific formulas are tells. Replace with a direct statement:</p>
+<ul><li>The result? → State the result directly</li><li>The takeaway? → State the takeaway directly</li><li>Why does this matter? → Explain why directly</li><li>So what does this mean? → Explain what it means</li><li>Sound familiar? → Delete</li><li>What changed? → Describe what changed</li><li>The problem? → Name the problem</li><li>The catch? → Name the catch</li></ul>
+<p>Note: genuine engagement questions at the end of a piece are fine. These are specifically about the setup-then-answer formula mid-text.</p>
+<h2>Copula Avoidance</h2>
+<p>AI avoids the word "is" and swaps in fancier alternatives. Use the simple verb:</p>
+<ul><li>serves as → is</li><li>stands as → is</li><li>represents → is</li><li>boasts → has</li><li>features → has</li><li>offers → has</li></ul>
+<h2>Filler Intensifiers</h2>
+<p>Max TWO of these per piece. More than that and the text feels like it's trying too hard:</p>
+<p>really, truly, incredibly, absolutely, simply, literally (figurative), just (filler), actually (filler), basically, essentially, quite, very</p>
+<h2>Didactic Leakage</h2>
+<p>Phrases that sound like a textbook talking to a student. Cut all of them:</p>
+<ul><li>It's important to note</li><li>It's worth mentioning</li><li>Let's explore</li><li>I hope this helps</li><li>It's crucial to remember</li></ul>
+<h2>Structural Patterns to Break</h2>
+<p>These are patterns to check in the piece as a whole:</p>
+<ul><li><strong>Significance inflation</strong> — sentences that announce importance ("This is a testament to...")</li><li><strong>Superficial "-ing" phrases</strong> — trailing phrases like "...highlighting its importance" or "...underscoring its significance"</li><li><strong>The "despite challenges" formula</strong> — bookending problems with praise and optimism</li><li><strong>Staccato rule-of-three</strong> — "Bold ideas. Real results. Lasting impact." Fold into a normal sentence.</li><li><strong>Word vomit</strong> — same idea restated in different words within a paragraph. Keep the strongest, cut the rest.</li><li><strong>Uniform paragraph structure</strong> — if 3+ paragraphs follow the exact same formula, vary them</li><li><strong>Sentence rhythm monotony</strong> — 4+ sentences of similar length in a row. Break the pattern.</li><li><strong>Clean emotional trajectory</strong> — fear, then reassurance, then empowerment. Leave something unresolved.</li><li><strong>Negative parallelism overuse</strong> — "Not just X, but also Y." Max one per piece.</li><li><strong>Elegant variation</strong> — cycling through synonyms for the same thing. Just reuse the word or use a pronoun.</li></ul>
+<h2>The Scanning Prompt</h2>
+<p>Paste any AI-generated text along with this prompt to flag violations automatically:</p>
+<div class="prompt-block"><div class="prompt-block-label">Prompt</div><button class="copy-btn">Copy</button><div class="prompt-block-content">Scan this text for AI writing tells. Check for:<br><br>1. Banned vocabulary (additionally, furthermore, moreover, crucial, pivotal, vital, leverage, foster, harness, empower, landscape, tapestry, ecosystem, delve, paradigm, robust, comprehensive, multifaceted, cutting-edge, myriad, plethora, synergy, holistic, actionable, scalable, innovative, streamline, game-changing, transformative)<br><br>2. Fake-conversational pivots ("Here's the thing:", "Plot twist:", "Let that sink in", etc.)<br><br>3. Copula avoidance ("serves as" instead of "is", "boasts" instead of "has")<br><br>4. Filler intensifiers — count total (really, truly, incredibly, absolutely, simply, literally, just, actually, basically, essentially, quite, very). Flag if more than 2.<br><br>5. Didactic leakage ("It's important to note", "Let's explore", "I hope this helps")<br><br>6. Structural tells: significance inflation sentences, superficial -ing phrases, staccato rule-of-three, word vomit (same idea repeated), negative parallelism overuse<br><br>For each violation found:<br>- Quote the exact phrase<br>- Name the rule it breaks<br>- Suggest a replacement<br><br>Then rewrite the full text with all violations fixed. Keep the meaning intact.<br><br>Text to scan:<br>[paste text here]</div></div>
+<div class="callout callout-tip">You don't need to memorize this list. The scanning prompt does the work. But after running it 5-10 times, you'll start catching these patterns with your own eyes. That's the real goal: training your editor's eye so you spot AI tells before they reach your audience.</div>
+            </div>
+        </div>
+        <div class="bottom-nav">
+            <button class="nav-btn nav-btn-prev" >&#8592; Previous</button>
+            <span class="nav-indicator">Section 4 of 6</span>
+            <button class="nav-btn nav-btn-next">Next &#8594;</button>
+        </div>
+        <div class="share-bar">
+            <span class="share-label">Share this section:</span>
+            <a class="share-btn" data-platform="linkedin">LinkedIn</a>
+            <a class="share-btn" data-platform="x">X / Twitter</a>
+            <a class="share-btn" data-platform="copy">Copy link</a>
+        </div>
+        <footer class="course-footer">
+            <div class="footer-brand">
+                <img src="https://res.cloudinary.com/drdkvqdzd/image/upload/v1772094064/silver_logo_transparent_vrvadv.png" alt="Silver AI Consulting" class="footer-logo">
+                <span class="footer-text">Silver AI Consulting</span>
+            </div>
+            <a href="https://tidycal.com/nicsilver/intro-call" class="footer-cta" target="_blank">Book an Introductory Call</a>
+        </footer>
+    </article>
+
+    <article class="course-section" id="section-5">
+        <img src="https://d2p7pge43lyniu.cloudfront.net/output/e0ce09d6-3dc5-4346-839a-fb622e96e469.jpeg" alt="The 5-Scan Humanize Process" class="section-hero">
+        <div class="section-body">
+            <div class="section-meta">
+                <span class="section-type">actionable</span>
+                <span class="section-reading-time">5 min</span>
+            </div>
+            <h1 class="section-title">The 5-Scan Humanize Process</h1>
+            <div class="section-content">
+                <p>You have your writeprint scores. You have your replication rules. You have the AI pattern hit list. Now you need a process that puts them all together.</p>
+<p>The 5-scan process is a sequential editing system. Each scan looks at the text through a different lens. Running them in order matters because each scan catches things the previous one missed.</p>
+<p>Don't skip scans. Don't combine them. Run all five, in order.</p>
+<h2>Scan 1: Voice Construction</h2>
+<p>Apply your replication rules from Section 3. This is where you reshape the piece to match your writing habits.</p>
+<p>Go through your list of 8-12 rules and check each one:</p>
+<ul><li>Does the opening match how you typically open? If you open with questions, does this piece open with a question?</li><li>Are paragraphs the right length? If your rule says 2-3 sentences, break up any 5-sentence blocks.</li><li>Is the sentence rhythm right? If you alternate long and short, find spots where 4 medium sentences sit in a row and break the pattern.</li><li>Are transitions handled your way? If you use rhetorical questions, are they structured correctly?</li><li>Does the closing match your pattern? If you close with a question to the reader, does this piece do that?</li></ul>
+<p>This scan is about structure and flow. You're rearranging the skeleton of the piece to match your habits.</p>
+<h2>Scan 2: Voice Calibration</h2>
+<p>Pull up your writeprint scores from Section 2. Read the piece and ask whether each dimension matches your target.</p>
+<ul><li><strong>Vocabulary:</strong> If your lexical diversity is 4/10, are there any words a high schooler wouldn't know? Replace them.</li><li><strong>Sentence structure:</strong> If your syntactic complexity is 3/10, are there any long nested sentences with semicolons? Break them into two sentences.</li><li><strong>Tone:</strong> If your tone is 5/10 (warm, instructional), is the piece too cold? Too emotional? Adjust.</li><li><strong>Register:</strong> If your register is 4/10 (casual), are there contractions throughout? Is it using "you" and "your" directly?</li><li><strong>Attitude:</strong> If your attitude is 6/10 (peer sharing), does any sentence read like a professor lecturing? Rewrite it.</li><li><strong>Burstiness:</strong> Are there short punches after longer explanations? Or is every sentence the same length?</li><li><strong>Perplexity:</strong> If your perplexity is 2/10, is everything broken down simply? No unexplained jargon?</li></ul>
+<p>This scan is about calibrating the feel. You're adjusting the texture of the writing to match your profile.</p>
+<h2>Scan 3: AI Vocabulary Sweep</h2>
+<p>Go sentence by sentence. This is the most mechanical scan. Check for every category from Section 4:</p>
+<ol><li><strong>Banned words:</strong> Find and replace with the plainest alternative</li><li><strong>Fake-conversational pivots:</strong> Delete them entirely</li><li><strong>Rhetorical question setups:</strong> Replace with direct statements</li><li><strong>Copula avoidance:</strong> "serves as" becomes "is"</li><li><strong>Didactic leakage:</strong> Cut entirely</li><li><strong>Filler intensifiers:</strong> Count them. If more than 2, cut the weakest ones.</li></ol>
+<p>This scan is purely mechanical. You're finding and replacing specific words and phrases. No judgment calls needed.</p>
+<h2>Scan 4: AI Structure Sweep</h2>
+<p>Zoom out and look at the piece as a whole:</p>
+<ul><li>Are there any sentences that announce importance instead of showing it? Cut them.</li><li>Any trailing "-ing" phrases that add nothing? ("...highlighting the need for...")</li><li>Does the piece follow a clean emotional arc (problem, reassurance, empowerment)? If so, leave something unresolved.</li><li>Is the same idea repeated in different words within any paragraph? Keep the strongest sentence, cut the rest.</li><li>Do 3+ paragraphs follow the same structure? Vary them.</li><li>Are there 4+ sentences in a row with similar length? Break the rhythm.</li><li>More than one "Not just X, but also Y" construction? Cut extras.</li><li>Any staccato rule-of-three fragments? ("Simple. Powerful. Real.") Fold into a normal sentence.</li></ul>
+<p>This scan catches the patterns that slip through word-level checks. AI's structural habits are harder to spot than its vocabulary tells, but they're just as detectable.</p>
+<h2>Scan 5: Final Read</h2>
+<p>Read the piece out loud. Yes, actually out loud. Ask yourself:</p>
+<ul><li>Does this sound like me? Would my colleagues or clients recognize my voice?</li><li>Does any sentence make you pause and think "that doesn't sound right"? Trust that instinct.</li><li>Does the piece feel written in one sitting, or assembled from parts? If assembled, smooth the transitions.</li><li>Is the emotional register consistent? Not preachy, not clinical, not trying too hard?</li><li>Check one more time: any em dashes? (Both the long one and the short one.)</li></ul>
+<p>If something feels off but you can't name it, that's probably an AI pattern you haven't catalogued yet. Add it to your hit list for next time.</p>
+<h2>The All-in-One Prompt</h2>
+<p>If you want AI to run all 5 scans in a single pass, use this mega-prompt. Paste your writeprint scores, your replication rules, and the text to humanize:</p>
+<div class="prompt-block"><div class="prompt-block-label">Prompt</div><button class="copy-btn">Copy</button><div class="prompt-block-content">Run a 5-scan humanize process on the text below. Execute each scan in order.<br><br>MY WRITEPRINT SCORES:<br>[paste your 7 scores from Section 2]<br><br>MY REPLICATION RULES:<br>[paste your 8-12 rules from Section 3]<br><br>SCAN 1 — VOICE CONSTRUCTION: Restructure the piece to match my replication rules. Check openings, paragraph length, sentence rhythm, transitions, pronoun usage, and closings.<br><br>SCAN 2 — VOICE CALIBRATION: Adjust vocabulary complexity, sentence structure, tone, register, attitude, burstiness, and perplexity to match my writeprint scores.<br><br>SCAN 3 — AI VOCABULARY SWEEP: Go sentence by sentence. Replace banned AI words (leverage, foster, crucial, pivotal, landscape, tapestry, ecosystem, etc.) with plain alternatives. Delete fake-conversational pivots. Replace copula avoidance with simple verbs. Cut didactic leakage. Limit filler intensifiers to max 2.<br><br>SCAN 4 — AI STRUCTURE SWEEP: Check the whole piece for significance inflation, superficial -ing phrases, staccato rule-of-three, word vomit, uniform paragraph structure, sentence rhythm monotony, clean emotional arcs, and negative parallelism overuse.<br><br>SCAN 5 — FINAL READ: Does this sound like one person wrote it in one sitting? Would any sentence trigger "AI wrote this"? Is the emotional register consistent and not preachy?<br><br>Output the cleaned text, then list every change you made grouped by scan number.<br><br>TEXT TO HUMANIZE:<br>[paste text here]</div></div>
+<div class="callout callout-tip">The first few times, run each scan separately so you learn what each one catches. After you've internalized the process, the mega-prompt saves time. But understanding each scan matters more than automating them.</div>
+<p>How much of your current AI output would survive all five scans unchanged?</p>
+            </div>
+        </div>
+        <div class="bottom-nav">
+            <button class="nav-btn nav-btn-prev" >&#8592; Previous</button>
+            <span class="nav-indicator">Section 5 of 6</span>
+            <button class="nav-btn nav-btn-next">Next &#8594;</button>
+        </div>
+        <div class="share-bar">
+            <span class="share-label">Share this section:</span>
+            <a class="share-btn" data-platform="linkedin">LinkedIn</a>
+            <a class="share-btn" data-platform="x">X / Twitter</a>
+            <a class="share-btn" data-platform="copy">Copy link</a>
+        </div>
+        <footer class="course-footer">
+            <div class="footer-brand">
+                <img src="https://res.cloudinary.com/drdkvqdzd/image/upload/v1772094064/silver_logo_transparent_vrvadv.png" alt="Silver AI Consulting" class="footer-logo">
+                <span class="footer-text">Silver AI Consulting</span>
+            </div>
+            <a href="https://tidycal.com/nicsilver/intro-call" class="footer-cta" target="_blank">Book an Introductory Call</a>
+        </footer>
+    </article>
+
+    <article class="course-section" id="section-6">
+        <img src="https://d1q70pf5vjeyhc.cloudfront.net/predictions/3bfa5201cc3844e0bb8b8a6eced8a05c/1.jpg" alt="Putting It All Together: Your Personal System" class="section-hero">
+        <div class="section-body">
+            <div class="section-meta">
+                <span class="section-type">checklist</span>
+                <span class="section-reading-time">5 min</span>
+            </div>
+            <h1 class="section-title">Putting It All Together: Your Personal System</h1>
+            <div class="section-content">
+                <p>You've done the hard work. You have writeprint scores, replication rules, a vocabulary hit list, and a 5-scan process. Now combine everything into one system you can reuse.</p>
+<h2>Step 1: Assemble Your Voice Document</h2>
+<p>Create a single document (a text file, a Notion page, a Google Doc, whatever you'll actually use) with this structure:</p>
+<div class="code-block-wrapper"><div class="code-block-header"><span>text</span><button class="copy-btn">Copy</button></div><pre><code># My Writing Voice System
+
+## Writeprint Scores
+1. Lexical Diversity: [your score]/10 — [one-line description]
+2. Syntactic Complexity: [your score]/10 — [one-line description]
+3. Tone: [your score]/10 — [one-line description]
+4. Register: [your score]/10 — [one-line description]
+5. Attitude: [your score]/10 — [one-line description]
+6. Burstiness: [your score]/10 — [one-line description]
+7. Perplexity: [your score]/10 — [one-line description]
+
+## My Replication Rules
+1. [Rule 1]
+2. [Rule 2]
+...
+[8-12 rules total]
+
+## Reference Sample
+[Paste 300-500 words of your best writing here]
+
+## AI Patterns to Kill
+[Copy the banned vocabulary list from Section 4]
+[Copy the fake pivots list]
+[Copy the structural patterns list]</code></pre></div>
+<p>This is your voice document. Everything AI needs to write like you, in one place.</p>
+<h2>Step 2: Create Your System Prompt</h2>
+<p>This is the prompt you'll paste into ChatGPT's custom instructions, Claude's project knowledge, or at the start of any conversation where you want AI to write in your voice:</p>
+<div class="prompt-block"><div class="prompt-block-label">Prompt</div><button class="copy-btn">Copy</button><div class="prompt-block-content">You write content in my specific voice. Follow these rules exactly.<br><br>WRITEPRINT TARGETS:<br>[paste your 7 scores]<br><br>REPLICATION RULES:<br>[paste your 8-12 rules]<br><br>REFERENCE SAMPLE (match this rhythm and tone):<br>[paste 300-500 words of your writing]<br><br>NEVER USE THESE WORDS: additionally, furthermore, moreover, crucial, pivotal, vital, leverage, foster, harness, empower, landscape, tapestry, ecosystem, delve, paradigm, robust, comprehensive, multifaceted, cutting-edge, myriad, plethora, synergy, holistic, actionable, scalable<br><br>NEVER USE THESE PHRASES: "Here's the thing:", "Let me be honest:", "Plot twist:", "Let that sink in", "It's important to note", "It's worth mentioning"<br><br>STRUCTURAL RULES: No staccato rule-of-three fragments. No significance inflation sentences. Max one "Not just X, but also Y" per piece. Max two filler intensifiers (really, truly, incredibly, etc.) total. No em dashes.<br><br>After writing, self-check: Does this sound like the reference sample? Would any sentence trigger "AI wrote this"? Fix violations before presenting.</div></div>
+<h2>Step 3: Where to Store It</h2>
+<p>Depending on which AI tool you use:</p>
+<ul><li><strong>ChatGPT:</strong> Settings → Personalization → Custom Instructions. Paste the system prompt. Now every conversation starts with your voice profile.</li><li><strong>Claude (web):</strong> Create a Project. Add the voice document to Project Knowledge. Every conversation in that project uses your voice.</li><li><strong>Claude Code:</strong> Add it to your <code>CLAUDE.md</code> or a dedicated rules file at <code>.claude/rules/voice.md</code>. Auto-loaded every session.</li><li><strong>Any AI tool:</strong> Paste the system prompt at the start of any conversation. Less automated but works everywhere.</li></ul>
+<h2>Step 4: The Daily Workflow</h2>
+<p>Here's how to use the system in practice:</p>
+<ol><li><strong>Write with AI</strong> using your system prompt. The first draft will already be closer to your voice than default output.</li><li><strong>Run the 5-scan humanize process</strong> on the output (manually or with the mega-prompt from Section 5).</li><li><strong>Quick read-through.</strong> Does it sound like you? If a sentence feels off, fix it or flag it.</li><li><strong>Publish.</strong></li></ol>
+<p>The first draft won't be perfect. That's fine. The system prompt gets you 70-80% of the way there. The 5-scan process catches the remaining 20-30%. Together, they produce content that reads as authentically yours.</p>
+<h2>Step 5: Maintain and Evolve</h2>
+<p>Your voice system isn't a set-and-forget tool. Update it:</p>
+<ul><li><strong>Every month:</strong> Re-read your replication rules. Do they still match how you write? Add new patterns you've noticed. Remove rules that no longer apply.</li><li><strong>Every quarter:</strong> Run the writeprint analysis prompt again with recent writing samples. Your scores may have shifted as your style evolves.</li><li><strong>Whenever you catch a new AI tell:</strong> Add it to your banned words list or structural patterns list. The AI models change over time, and new patterns emerge.</li><li><strong>Save your best outputs:</strong> When AI produces something that sounds exactly like you, save it as a new reference sample. More reference samples give AI more data to match.</li></ul>
+<div class="callout callout-tip">Start with the system prompt today. Don't wait until your rules are perfect. A rough system that you use is worth more than a perfect system you're still building. Refine as you go.</div>
+<h2>Quick Reference Card</h2>
+<div class="table-wrapper"><table><thead><tr><th>Component</th><th>Purpose</th><th>Update Frequency</th></tr></thead><tbody><tr><td>Writeprint scores (7 dimensions)</td><td>Tell AI WHAT your voice sounds like</td><td>Quarterly</td></tr><tr><td>Replication rules (8-12 rules)</td><td>Tell AI HOW to reproduce your voice</td><td>Monthly</td></tr><tr><td>Reference sample (300-500 words)</td><td>Give AI a concrete example to match</td><td>When you find a great output</td></tr><tr><td>Banned vocabulary (40+ words)</td><td>Catch the most common AI tells</td><td>When you spot new ones</td></tr><tr><td>Structural patterns (10 rules)</td><td>Catch deeper AI patterns</td><td>When you spot new ones</td></tr><tr><td>5-scan process</td><td>Quality gate for all AI output</td><td>Stable (rarely needs changes)</td></tr></tbody></table></div>
+<p>Your AI content doesn't have to sound like everyone else's. Now it doesn't have to.</p>
+<p>What's the first piece of content you'll run through this system?</p>
+            </div>
+        </div>
+        <div class="bottom-nav">
+            <button class="nav-btn nav-btn-prev" >&#8592; Previous</button>
+            <span class="nav-indicator">Section 6 of 6</span>
+            <button class="nav-btn nav-btn-next">Next &#8594;</button>
+        </div>
+        <div class="share-bar">
+            <span class="share-label">Share this section:</span>
+            <a class="share-btn" data-platform="linkedin">LinkedIn</a>
+            <a class="share-btn" data-platform="x">X / Twitter</a>
+            <a class="share-btn" data-platform="copy">Copy link</a>
+        </div>
+        <footer class="course-footer">
+            <div class="footer-brand">
+                <img src="https://res.cloudinary.com/drdkvqdzd/image/upload/v1772094064/silver_logo_transparent_vrvadv.png" alt="Silver AI Consulting" class="footer-logo">
+                <span class="footer-text">Silver AI Consulting</span>
+            </div>
+            <a href="https://tidycal.com/nicsilver/intro-call" class="footer-cta" target="_blank">Book an Introductory Call</a>
+        </footer>
+    </article>
+    </main>
+
+    <script>
+    (function() {
+        'use strict';
+
+        // ===== Config =====
+        const TOTAL = 6;
+
+        // ===== State =====
+        let current = 1;
+
+        // ===== DOM =====
+        var sections = document.querySelectorAll('.course-section');
+        const tocLinks = document.querySelectorAll('.toc-link');
+        const progressBar = document.getElementById('progressBar');
+        const navCenter = document.getElementById('navCenter');
+        const sidebar = document.getElementById('sidebar');
+        const tocToggle = document.getElementById('tocToggle');
+        const themeToggle = document.getElementById('themeToggle');
+
+        // ===== Theme =====
+        function initTheme() {
+            const saved = localStorage.getItem('course-theme');
+            if (saved === 'dark') {
+                document.documentElement.setAttribute('data-theme', 'dark');
+                themeToggle.textContent = '\u2600';
+            }
+        }
+        themeToggle.addEventListener('click', function() {
+            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+            document.documentElement.setAttribute('data-theme', isDark ? 'light' : 'dark');
+            themeToggle.textContent = isDark ? '\u263D' : '\u2600';
+            localStorage.setItem('course-theme', isDark ? 'light' : 'dark');
+        });
+
+        // ===== Navigation =====
+        function goTo(n) {
+            if (n < 1 || n > TOTAL) return;
+
+            current = n;
+            sections.forEach(function(s) { s.classList.remove('active'); });
+            tocLinks.forEach(function(l) { l.classList.remove('active'); });
+
+            var target = document.getElementById('section-' + n);
+            if (target) target.classList.add('active');
+            var tocTarget = document.querySelector('.toc-link[data-section="' + n + '"]');
+            if (tocTarget) tocTarget.classList.add('active');
+
+            // Update progress
+            var pct = (n / TOTAL) * 100;
+            progressBar.style.width = pct + '%';
+            navCenter.textContent = 'Section ' + n + ' of ' + TOTAL;
+
+            // Update nav buttons
+            var prevBtns = document.querySelectorAll('.nav-btn-prev');
+            var nextBtns = document.querySelectorAll('.nav-btn-next');
+            prevBtns.forEach(function(b) { b.disabled = n === 1; });
+            nextBtns.forEach(function(b) {
+                if (n === TOTAL) {
+                    b.style.display = 'none';
+                } else {
+                    b.innerHTML = 'Next &#8594;';
+                    b.style.display = 'flex';
+                    b.disabled = false;
+                }
+            });
+
+            // Update hash
+            history.replaceState(null, '', '#section-' + n);
+
+            // Close sidebar on mobile
+            sidebar.classList.remove('open');
+
+            // Scroll to top
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ToC clicks
+        tocLinks.forEach(function(link) {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                goTo(parseInt(this.getAttribute('data-section')));
+            });
+        });
+
+        // Bottom nav clicks — delegated
+        document.addEventListener('click', function(e) {
+            var btn = e.target.closest('.nav-btn-prev');
+            if (btn && !btn.disabled) { goTo(current - 1); return; }
+            btn = e.target.closest('.nav-btn-next');
+            if (btn && !btn.disabled) { goTo(current + 1); return; }
+        });
+
+        // Keyboard navigation
+        document.addEventListener('keydown', function(e) {
+            if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+            if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); goTo(current + 1); }
+            if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); goTo(current - 1); }
+        });
+
+        // Mobile ToC toggle
+        tocToggle.addEventListener('click', function() {
+            sidebar.classList.toggle('open');
+        });
+        // Close sidebar when clicking outside on mobile
+        document.addEventListener('click', function(e) {
+            if (window.innerWidth <= 960 && sidebar.classList.contains('open')) {
+                if (!sidebar.contains(e.target) && e.target !== tocToggle) {
+                    sidebar.classList.remove('open');
+                }
+            }
+        });
+
+        // ===== Copy to Clipboard =====
+        document.addEventListener('click', function(e) {
+            var btn = e.target.closest('.copy-btn');
+            if (!btn) return;
+
+            var wrapper = btn.closest('.code-block-wrapper') || btn.closest('.prompt-block');
+            var text = '';
+            if (wrapper) {
+                var pre = wrapper.querySelector('pre');
+                var content = wrapper.querySelector('.prompt-block-content');
+                if (pre) text = pre.textContent;
+                else if (content) text = content.textContent;
+            }
+
+            navigator.clipboard.writeText(text).then(function() {
+                var orig = btn.textContent;
+                btn.textContent = 'Copied!';
+                btn.classList.add('copied');
+                setTimeout(function() {
+                    btn.textContent = orig;
+                    btn.classList.remove('copied');
+                }, 2000);
+            });
+        });
+
+        // ===== Share =====
+        document.addEventListener('click', function(e) {
+            var btn = e.target.closest('.share-btn');
+            if (!btn) return;
+            e.preventDefault();
+
+            var platform = btn.getAttribute('data-platform');
+            var url = window.location.origin + window.location.pathname + '#section-' + current;
+            var title = document.title;
+            var shareUrl = '';
+
+            if (platform === 'linkedin') {
+                shareUrl = 'https://www.linkedin.com/sharing/share-offsite/?url=' + encodeURIComponent(url);
+            } else if (platform === 'x') {
+                shareUrl = 'https://x.com/intent/tweet?url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent(title);
+            } else if (platform === 'copy') {
+                navigator.clipboard.writeText(url).then(function() {
+                    btn.textContent = 'Copied!';
+                    setTimeout(function() { btn.textContent = 'Copy link'; }, 2000);
+                });
+                return;
+            }
+
+            if (shareUrl) window.open(shareUrl, '_blank', 'width=600,height=400');
+        });
+
+        // ===== Init =====
+        initTheme();
+
+        // Parse hash on load
+        var hash = window.location.hash;
+        var startSection = 1;
+        if (hash && hash.match(/^#section-\d+$/)) {
+            var parsed = parseInt(hash.replace('#section-', ''));
+            if (parsed >= 1 && parsed <= TOTAL) startSection = parsed;
+        }
+        goTo(startSection);
+    })();
+    </script>
+</body>
+</html>
